@@ -1,0 +1,397 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Heading -->
+<h2 class="page-title">
+    <i class="fas fa-chart-line"></i>
+    Student Dashboard
+</h2>
+
+<p class="text-muted mb-4">
+    Welcome, {{ user.username }}!
+    Track your study progress and productivity.
+</p>
+
+<!-- Statistics Cards -->
+<div class="row g-4">
+
+    <!-- Total Tasks -->
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <i class="fas fa-list-check"></i>
+            <h2>{{ total_tasks }}</h2>
+            <p>Total Tasks</p>
+        </div>
+    </div>
+
+    <!-- Completed Tasks -->
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <i class="fas fa-circle-check"></i>
+            <h2>{{ completed_tasks }}</h2>
+            <p>Completed Tasks</p>
+        </div>
+    </div>
+
+    <!-- Pending Tasks -->
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <i class="fas fa-clock"></i>
+            <h2>{{ pending_tasks }}</h2>
+            <p>Pending Tasks</p>
+        </div>
+    </div>
+
+    <!-- Total Study Sessions -->
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <i class="fas fa-book-open"></i>
+            <h2>{{ total_sessions }}</h2>
+            <p>Total Study Sessions</p>
+        </div>
+    </div>
+
+    <!-- Completed Study Sessions -->
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <i class="fas fa-calendar-check"></i>
+            <h2>{{ completed_sessions }}</h2>
+            <p>Completed Study Sessions</p>
+        </div>
+    </div>
+
+    <!-- Total Notes -->
+    <div class="col-md-4 col-sm-6">
+        <div class="stat-card">
+            <i class="fas fa-note-sticky"></i>
+            <h2>{{ total_notes }}</h2>
+            <p>Total Notes</p>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Productivity Analytics -->
+<div class="mt-5">
+
+    <h3 class="page-title mb-4">
+        <i class="fas fa-chart-pie"></i>
+        Productivity Analytics
+    </h3>
+
+    <div class="row g-4">
+
+        <!-- Task Completion Progress -->
+        <div class="col-md-6">
+            <div class="content-card h-100">
+
+                <h5>Task Completion Progress</h5>
+
+                <h2 class="text-primary">
+                    {{ task_percentage }}%
+                </h2>
+
+                <div class="progress" style="height: 18px;">
+
+                    <div class="progress-bar bg-primary"
+                         id="taskProgress"
+                         role="progressbar"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+
+                        {{ task_percentage }}%
+
+                    </div>
+
+                </div>
+
+                <p class="text-muted mt-3">
+                    {{ completed_tasks }} of
+                    {{ total_tasks }} tasks completed
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Study Completion Progress -->
+        <div class="col-md-6">
+            <div class="content-card h-100">
+
+                <h5>Study Completion Progress</h5>
+
+                <h2 class="text-success">
+                    {{ study_percentage }}%
+                </h2>
+
+                <div class="progress" style="height: 18px;">
+
+                    <div class="progress-bar bg-success"
+                         id="studyProgress"
+                         role="progressbar"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+
+                        {{ study_percentage }}%
+
+                    </div>
+
+                </div>
+
+                <p class="text-muted mt-3">
+                    {{ completed_sessions }} of
+                    {{ total_sessions }} study sessions completed
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Charts Section -->
+<div class="row g-4 mt-3">
+
+    <!-- Task Doughnut Chart -->
+    <div class="col-md-6">
+        <div class="content-card h-100">
+
+            <h5 class="mb-4">
+                <i class="fas fa-chart-pie"></i>
+                Task Status Chart
+            </h5>
+
+            <canvas id="taskChart"></canvas>
+
+        </div>
+    </div>
+
+    <!-- Study Bar Chart -->
+    <div class="col-md-6">
+        <div class="content-card h-100">
+
+            <h5 class="mb-4">
+                <i class="fas fa-chart-bar"></i>
+                Study Session Chart
+            </h5>
+
+            <canvas id="studyChart"></canvas>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Upcoming Tasks -->
+<div class="mt-5">
+
+    <h3 class="page-title mb-4">
+        <i class="fas fa-calendar-check"></i>
+        Upcoming Tasks
+    </h3>
+
+    <div class="content-card">
+
+        {% for task in upcoming_tasks %}
+
+        <div class="d-flex justify-content-between
+                    align-items-center border-bottom py-3 gap-3">
+
+            <div>
+                <h6 class="mb-1">{{ task.title }}</h6>
+
+                <small class="text-muted">
+                    Due: {{ task.due_date }}
+                </small>
+            </div>
+
+            <div>
+                {% if task.priority == 'High' %}
+                    <span class="badge bg-danger">High</span>
+                {% elif task.priority == 'Medium' %}
+                    <span class="badge bg-warning text-dark">Medium</span>
+                {% else %}
+                    <span class="badge bg-success">Low</span>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p class="text-muted mb-0">
+            No upcoming tasks for the next 7 days.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- Quick Actions -->
+<h4 class="page-title mt-5 mb-3">
+    <i class="fas fa-bolt"></i>
+    Quick Actions
+</h4>
+
+<div class="d-flex flex-wrap gap-3">
+
+    <a href="{% url 'home' %}" class="btn btn-primary">
+        <i class="fas fa-list"></i>
+        Manage Tasks
+    </a>
+
+    <a href="{% url 'study_list' %}" class="btn btn-success">
+        <i class="fas fa-book"></i>
+        Study Planner
+    </a>
+
+    <a href="{% url 'notes_list' %}" class="btn btn-warning">
+        <i class="fas fa-pen"></i>
+        My Notes
+    </a>
+
+</div>
+
+
+<!-- Django Data for JavaScript -->
+{{ completed_tasks|default:0|json_script:"completed-tasks" }}
+{{ pending_tasks|default:0|json_script:"pending-tasks" }}
+
+{{ completed_sessions|default:0|json_script:"completed-sessions" }}
+{{ pending_sessions|default:0|json_script:"pending-sessions" }}
+
+{{ task_percentage|default:0|json_script:"task-percentage" }}
+{{ study_percentage|default:0|json_script:"study-percentage" }}
+
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+<script>
+
+    // Read Django data
+    const completedTasks = JSON.parse(
+        document.getElementById('completed-tasks').textContent
+    );
+
+    const pendingTasks = JSON.parse(
+        document.getElementById('pending-tasks').textContent
+    );
+
+    const completedSessions = JSON.parse(
+        document.getElementById('completed-sessions').textContent
+    );
+
+    const pendingSessions = JSON.parse(
+        document.getElementById('pending-sessions').textContent
+    );
+
+    const taskPercentage = JSON.parse(
+        document.getElementById('task-percentage').textContent
+    );
+
+    const studyPercentage = JSON.parse(
+        document.getElementById('study-percentage').textContent
+    );
+
+
+    // Update Progress Bars
+    const taskProgress = document.getElementById('taskProgress');
+    const studyProgress = document.getElementById('studyProgress');
+
+    taskProgress.style.width = taskPercentage + '%';
+    studyProgress.style.width = studyPercentage + '%';
+
+    taskProgress.setAttribute('aria-valuenow', taskPercentage);
+    studyProgress.setAttribute('aria-valuenow', studyPercentage);
+
+
+    // Task Doughnut Chart
+    new Chart(document.getElementById('taskChart'), {
+
+        type: 'doughnut',
+
+        data: {
+            labels: ['Completed', 'Pending'],
+
+            datasets: [{
+                label: 'Tasks',
+
+                data: [
+                    completedTasks,
+                    pendingTasks
+                ],
+
+                backgroundColor: [
+                    '#28a745',
+                    '#ff6384'
+                ],
+
+                borderWidth: 2
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+
+    });
+
+
+    // Study Session Bar Chart
+    new Chart(document.getElementById('studyChart'), {
+
+        type: 'bar',
+
+        data: {
+            labels: ['Completed', 'Pending'],
+
+            datasets: [{
+                label: 'Study Sessions',
+
+                data: [
+                    completedSessions,
+                    pendingSessions
+                ],
+
+                backgroundColor: [
+                    '#673ab7',
+                    '#ffc107'
+                ],
+
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+</script>
+
+{% endblock %}

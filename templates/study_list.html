@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Planner{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="page-title">
+            <i class="fas fa-book-open"></i> Study Planner
+        </h2>
+        <p class="text-muted">Plan and track your study sessions.</p>
+    </div>
+
+    <a href="{% url 'add_study' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Session
+    </a>
+
+</div>
+
+<div class="row g-4">
+
+    {% for session in sessions %}
+
+    <div class="col-md-6">
+        <div class="content-card h-100">
+
+            <h4>{{ session.subject }}</h4>
+
+            <p>
+                <i class="fas fa-calendar"></i>
+                {{ session.study_date }}
+            </p>
+
+            <p>
+                <i class="fas fa-clock"></i>
+                {{ session.start_time }} - {{ session.end_time }}
+            </p>
+
+            {% if session.completed %}
+                <p class="status-completed">
+                    <i class="fas fa-circle-check"></i> Completed
+                </p>
+            {% else %}
+                <p class="status-pending">
+                    <i class="fas fa-hourglass-half"></i> Pending
+                </p>
+            {% endif %}
+
+            <div class="d-flex gap-2">
+
+                {% if not session.completed %}
+
+                <form method="POST"
+                      action="{% url 'complete_study' session.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-success btn-sm">
+                        <i class="fas fa-check"></i> Complete
+                    </button>
+                </form>
+
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'delete_study' session.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this session?')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+    {% empty %}
+
+    <div class="col-12">
+        <div class="content-card text-center">
+            <h4>No Study Sessions Available</h4>
+            <p class="text-muted">Add your first study session.</p>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

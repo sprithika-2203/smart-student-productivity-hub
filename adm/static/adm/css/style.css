@@ -1,0 +1,165 @@
+/* Common page styling */
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #edf2ff, #f7efff);
+    color: #252540;
+}
+
+/* Navigation bar */
+.custom-navbar {
+    background: linear-gradient(90deg, #35207a, #7136aa);
+    padding: 16px 0;
+    box-shadow: 0 4px 20px rgba(40, 20, 100, 0.15);
+}
+
+/* Navigation links */
+.navbar .nav-link {
+    color: #f5efff;
+    transition: color 0.3s ease;
+}
+
+.navbar .nav-link:hover {
+    color: #ffe6a7;
+}
+
+/* Page headings */
+.page-title {
+    color: #4527a0;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+/* Common content cards */
+.content-card {
+    background: #ffffff;
+    border: none;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 6px 24px rgba(44, 30, 90, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.content-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(44, 30, 90, 0.13);
+}
+
+/* Dashboard statistics */
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 26px;
+    height: 100%;
+    box-shadow: 0 6px 24px rgba(44, 30, 90, 0.08);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card i {
+    font-size: 30px;
+    color: #7136aa;
+}
+
+.stat-card h2 {
+    margin-top: 14px;
+    color: #4527a0;
+    font-weight: bold;
+}
+
+/* Buttons */
+.btn-primary {
+    background: #673ab7;
+    border-color: #673ab7;
+}
+
+.btn-primary:hover {
+    background: #512a99;
+    border-color: #512a99;
+}
+
+/* Form controls */
+.form-control,
+.form-select {
+    border-radius: 9px;
+    padding: 11px;
+    border: 1px solid #d9d4eb;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #8861c7;
+    box-shadow: 0 0 0 3px rgba(103, 58, 183, 0.12);
+}
+
+/* Status labels */
+.status-completed {
+    color: #198754;
+    font-weight: 600;
+}
+
+.status-pending {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+/* Authentication cards */
+.auth-card {
+    max-width: 450px;
+    margin: 35px auto;
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(44, 30, 90, 0.12);
+}
+
+.auth-card input {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 6px;
+    border: 1px solid #d9d4eb;
+    border-radius: 8px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .content-card {
+        padding: 18px;
+    }
+
+    .auth-card {
+        padding: 22px;
+        margin: 15px auto;
+    }
+
+    .page-title {
+        font-size: 25px;
+    }
+}
+
+/* Analytics charts */
+.content-card canvas {
+    max-height: 300px;
+    width: 100% !important;
+}
+
+/* Progress bars */
+.progress {
+    border-radius: 12px;
+    background-color: #e8e4f3;
+}
+
+.progress-bar {
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+/* Analytics heading */
+.page-title i {
+    margin-right: 8px;
+}

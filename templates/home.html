@@ -1,0 +1,287 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Tasks{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="page-title">
+            <i class="fas fa-list-check"></i>
+            My Tasks
+        </h2>
+
+        <p class="text-muted">
+            Search, filter and manage your tasks.
+        </p>
+    </div>
+
+    <a href="{% url 'add_task' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Task
+    </a>
+
+</div>
+
+
+<!-- Search and Filter Section -->
+<div class="content-card mb-4">
+
+    <form method="GET">
+
+        <div class="row g-3">
+
+            <!-- Search -->
+            <div class="col-md-4">
+
+                <label class="form-label">Search Task</label>
+
+                <input type="text"
+                       name="search"
+                       value="{{ search }}"
+                       class="form-control"
+                       placeholder="Search title or description">
+
+            </div>
+
+            <!-- Priority Filter -->
+            <div class="col-md-3">
+
+                <label class="form-label">Priority</label>
+
+                <select name="priority" class="form-select">
+
+                    <option value="">All Priorities</option>
+
+                    <option value="High"
+                        {% if selected_priority == 'High' %}selected{% endif %}>
+                        High
+                    </option>
+
+                    <option value="Medium"
+                        {% if selected_priority == 'Medium' %}selected{% endif %}>
+                        Medium
+                    </option>
+
+                    <option value="Low"
+                        {% if selected_priority == 'Low' %}selected{% endif %}>
+                        Low
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-3">
+
+                <label class="form-label">Status</label>
+
+                <select name="status" class="form-select">
+
+                    <option value="">All Status</option>
+
+                    <option value="Completed"
+                        {% if selected_status == 'Completed' %}selected{% endif %}>
+                        Completed
+                    </option>
+
+                    <option value="Pending"
+                        {% if selected_status == 'Pending' %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Filter Button -->
+            <div class="col-md-2 d-flex align-items-end">
+
+                <button type="submit"
+                        class="btn btn-primary w-100">
+                    <i class="fas fa-filter"></i> Filter
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- Reset Button -->
+        <div class="mt-3">
+
+            <a href="{% url 'home' %}"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-rotate-left"></i>
+                Reset Filters
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Task Cards -->
+<div class="row g-4">
+
+    {% for task in tasks %}
+
+    <div class="col-md-6">
+
+        <div class="content-card h-100">
+
+            <!-- Task Title -->
+            <h4>{{ task.title }}</h4>
+
+            <!-- Description -->
+            <p class="text-muted">
+                {{ task.description|linebreaksbr }}
+            </p>
+
+            <!-- Due Date -->
+            <p>
+                <i class="fas fa-calendar"></i>
+                <strong>Due Date:</strong>
+                {{ task.due_date }}
+            </p>
+
+            <!-- Priority -->
+            <p>
+                <strong>Priority:</strong>
+
+                {% if task.priority == 'High' %}
+
+                    <span class="badge bg-danger">
+                        High
+                    </span>
+
+                {% elif task.priority == 'Medium' %}
+
+                    <span class="badge bg-warning text-dark">
+                        Medium
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-success">
+                        Low
+                    </span>
+
+                {% endif %}
+            </p>
+
+            <!-- Task Status -->
+            {% if task.completed %}
+
+                <p class="status-completed">
+                    <i class="fas fa-circle-check"></i>
+                    Completed
+                </p>
+
+            {% else %}
+
+                <p class="status-pending">
+                    <i class="fas fa-clock"></i>
+                    Pending
+                </p>
+
+            {% endif %}
+
+
+            <!-- Due Date Alerts -->
+            {% if not task.completed %}
+
+                {% if task.due_date < today %}
+
+                    <p class="text-danger fw-bold">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        Overdue
+                    </p>
+
+                {% elif task.due_date == today %}
+
+                    <p class="text-warning fw-bold">
+                        <i class="fas fa-bell"></i>
+                        Due Today
+                    </p>
+
+                {% else %}
+
+                    <p class="text-info fw-bold">
+                        <i class="fas fa-calendar-days"></i>
+                        Upcoming
+                    </p>
+
+                {% endif %}
+
+            {% endif %}
+
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-3">
+
+                <!-- Edit -->
+                <a href="{% url 'update_task' task.id %}"
+                   class="btn btn-warning btn-sm">
+
+                    <i class="fas fa-pen"></i>
+                    Edit
+
+                </a>
+
+                <!-- Delete -->
+                <form method="POST"
+                      action="{% url 'delete_task' task.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this task?')">
+
+                        <i class="fas fa-trash"></i>
+                        Delete
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <!-- No Tasks -->
+    <div class="col-12">
+
+        <div class="content-card text-center">
+
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+
+            <h4>No Tasks Found</h4>
+
+            <p class="text-muted">
+                No tasks match your search or filters.
+            </p>
+
+            <a href="{% url 'home' %}"
+               class="btn btn-primary">
+                Show All Tasks
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

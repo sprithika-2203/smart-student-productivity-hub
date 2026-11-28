@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}My Notes{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="page-title">
+            <i class="fas fa-note-sticky"></i> My Notes
+        </h2>
+        <p class="text-muted">Organize and search your notes.</p>
+    </div>
+
+    <a href="{% url 'add_note' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Note
+    </a>
+
+</div>
+
+<!-- Search Form -->
+<form method="GET" class="mb-4">
+
+    <div class="input-group">
+
+        <input type="text"
+               name="search"
+               value="{{ search }}"
+               class="form-control"
+               placeholder="Search by title or subject">
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-search"></i> Search
+        </button>
+
+        <a href="{% url 'notes_list' %}"
+           class="btn btn-secondary">
+            Clear
+        </a>
+
+    </div>
+
+</form>
+
+<!-- Notes Cards -->
+<div class="row g-4">
+
+    {% for note in notes %}
+
+    <div class="col-md-6">
+
+        <div class="content-card h-100">
+
+            <h4>{{ note.title }}</h4>
+
+            <span class="badge bg-primary mb-3">
+                {{ note.subject }}
+            </span>
+
+            <p>{{ note.content|linebreaksbr }}</p>
+
+            <p class="text-muted small">
+                <i class="fas fa-calendar"></i>
+                {{ note.created_at }}
+            </p>
+
+            <div class="d-flex gap-2">
+
+                <a href="{% url 'edit_note' note.id %}"
+                   class="btn btn-warning btn-sm">
+                    <i class="fas fa-pen"></i> Edit
+                </a>
+
+                <form method="POST"
+                      action="{% url 'delete_note' note.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this note?')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="col-12">
+        <div class="content-card text-center">
+            <h4>No Notes Found</h4>
+            <p class="text-muted">Create your first note.</p>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
